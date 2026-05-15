@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InspireWorks IVR Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        /* ---- Header ---- */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .header h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .header-tag {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 0.25rem 0.65rem;
+            border-radius: 100px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ---- Main Layout ---- */
+        .main {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        @media (max-width: 768px) {
+            .main { grid-template-columns: 1fr; }
+        }
+
+        /* ---- Call Card ---- */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .card-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .card-header p {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.2rem;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+            background: #ffffff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        input[type="text"]::placeholder { color: #94a3b8; }
+
+        .btn-primary {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-primary:active { background: #1e40af; }
+        .btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* ---- Status Message ---- */
+        #message {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            display: none;
+        }
+        .success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* ---- IVR Flow Info ---- */
+        .flow-info {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid #f1f5f9;
+            background: #fafbfc;
+        }
+        .flow-info h3 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+        .flow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.78rem;
+            color: #475569;
+        }
+        .flow-step-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid #bfdbfe;
+        }
+
+        /* ---- Log Panel ---- */
+        .log-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .log-header h3 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .log-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .log-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .log-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #cbd5e1;
+        }
+        .log-dot.connected { background: #22c55e; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .btn-clear {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.15s;
+        }
+        .btn-clear:hover { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
+
+        #logContainer {
+            padding: 0.75rem 1rem;
+            height: 420px;
+            overflow-y: auto;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.72rem;
+            line-height: 1.75;
+            color: #475569;
+            background: #fdfdfe;
+        }
+        #logContainer::-webkit-scrollbar { width: 5px; }
+        #logContainer::-webkit-scrollbar-track { background: transparent; }
+        #logContainer::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 3px; }
+
+        .log-line { white-space: pre-wrap; word-break: break-all; }
+        .log-line.otp-success { color: #16a34a; font-weight: 500; }
+        .log-line.otp-fail { color: #dc2626; font-weight: 500; }
+        .log-line.call-event { color: #2563eb; }
+        .log-line.error { color: #dc2626; font-weight: 600; }
+        .log-line.hangup { color: #9333ea; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-brand">
+            <div class="header-logo">IW</div>
+            <h1>InspireWorks</h1>
+        </div>
+        <div class="header-tag">Plivo Voice API Demo</div>
+    </div>
+
+    <div class="main">
+        <!-- Left: Call Card -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h2>Outbound Call</h2>
+                    <p>Initiate an IVR call to a phone number</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number (E.164 format)</label>
+                        <input type="text" id="phoneNumber" placeholder="+14155550123">
+                    </div>
+                    <button class="btn-primary" id="startCallBtn">Start Call</button>
+                    <div id="message"></div>
+                </div>
+                <div class="flow-info">
+                    <h3>Call Flow</h3>
+                    <div class="flow-steps">
+                        <div class="flow-step"><div class="flow-step-num">1</div> OTP verification (4-digit birthdate)</div>
+                        <div class="flow-step"><div class="flow-step-num">2</div> Language selection — English or Spanish</div>
+                        <div class="flow-step"><div class="flow-step-num">3</div> Play audio message or connect to associate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Log Panel -->
+        <div class="log-card">
+            <div class="log-header">
+                <h3>Server Logs</h3>
+                <div class="log-controls">
+                    <div class="log-status">
+                        <div class="log-dot" id="logDot"></div>
+                        <span id="logStatusText">Connecting</span>
+                    </div>
+                    <button class="btn-clear" onclick="document.getElementById('logContainer').innerHTML=''">Clear</button>
+                </div>
+            </div>
+            <div id="logContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ---- Call Trigger ----
+        document.getElementById('startCallBtn').addEventListener('click', async () => {
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const messageEl = document.getElementById('message');
+            const btn = document.getElementById('startCallBtn');
+
+            if (!phoneNumber) {
+                showMessage('Please enter a phone number in E.164 format.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Initiating...';
+            messageEl.style.display = 'none';
+
+            try {
+                const response = await fetch('/call/initiate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ to: phoneNumber })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Failed to initiate call');
+
+                showMessage(`<strong>Call initiated successfully</strong><br><span style="color:#64748b;font-size:0.75rem;">UUID: ${data.call_uuid}</span>`, 'success');
+            } catch (error) {
+                showMessage(`<strong>Failed to initiate call</strong><br>${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Start Call';
+            }
+        });
+
+        function showMessage(text, type) {
+            const el = document.getElementById('message');
+            el.innerHTML = text;
+            el.className = type;
+            el.style.display = 'block';
+        }
+
+        // ---- Live Log Stream (SSE) ----
+        const logContainer = document.getElementById('logContainer');
+        const logDot = document.getElementById('logDot');
+        const logStatusText = document.getElementById('logStatusText');
+
+        function connectSSE() {
+            const evtSource = new EventSource('/logs/stream');
+
+            evtSource.onopen = () => {
+                logDot.classList.add('connected');
+                logStatusText.textContent = 'Connected';
+            };
+
+            evtSource.onmessage = (event) => {
+                const line = JSON.parse(event.data);
+                const div = document.createElement('div');
+                div.className = 'log-line';
+
+                if (line.includes('Authentication successful')) div.classList.add('otp-success');
+                else if (line.includes('Incorrect OTP')) div.classList.add('otp-fail');
+                else if (line.includes('[ERROR]')) div.classList.add('error');
+                else if (line.includes('ended with status')) div.classList.add('hangup');
+                else if (line.includes('POST /') || line.includes('GET /')) div.classList.add('call-event');
+
+                div.textContent = line;
+                logContainer.appendChild(div);
+                logContainer.scrollTop = logContainer.scrollHeight;
+            };
+
+            evtSource.onerror = () => {
+                logDot.classList.remove('connected');
+                logStatusText.textContent = 'Disconnected';
+            };
+        }
+
+        connectSSE();
+    </script>
+</body>
+</html>
